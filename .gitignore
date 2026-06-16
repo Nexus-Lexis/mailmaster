@@ -1,0 +1,32 @@
+# 编译输出
+dist/
+build/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# 数据库
+*.db
+
+# 图标缓存
+*.ico.ico
+
+# IDE
+.vscode/
+.idea/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 运行时
+*.log
+output.txt
+
+# 其他
+venv/
+.env
+
+# 打包规范文件不忽略
+!MailMaster.spec

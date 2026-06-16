@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邮件助手 - MailMaster</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧导航栏 -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-envelope"></i>
+                    <span>MailMaster</span>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>数据概览</span>
+                </div>
+                <div class="nav-item" data-page="subscribers" onclick="showPage('subscribers')">
+                    <i class="fas fa-users"></i>
+                    <span>订阅者管理</span>
+                </div>
+                <div class="nav-item" data-page="templates" onclick="showPage('templates')">
+                    <i class="fas fa-palette"></i>
+                    <span>邮件模板</span>
+                </div>
+                <div class="nav-item" data-page="compose" onclick="showPage('compose')">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>写邮件</span>
+                </div>
+                <div class="nav-item" data-page="logs" onclick="showPage('logs')">
+                    <i class="fas fa-history"></i>
+                    <span>发送记录</span>
+                </div>
+            </div>
+
+            <div class="nav-footer">
+                <div class="nav-item" onclick="showSettings()">
+                    <i class="fas fa-cog"></i>
+                    <span>系统设置</span>
+                </div>
+                <div class="nav-item" id="config-status">
+                    <i class="fas fa-circle status-icon"></i>
+                    <span>配置状态</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 数据概览页 -->
+            <div id="page-dashboard" class="page active">
+                <div class="page-header">
+                    <h1>数据概览</h1>
+                    <p class="page-desc">查看您的邮件发送统计和关键指标</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="stat-subscribers">0</div>
+                            <div class="stat-label">活跃订阅者</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="stat-sent">0</div>
+                            <div class="stat-label">累计发送</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="stat-success">0</div>
+                            <div class="stat-label">发送成功</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="stat-templates">0</div>
+                            <div class="stat-label">邮件模板</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>最近发送记录</h3>
+                            <button class="btn btn-text" onclick="showPage('logs')">查看全部</button>
+                        </div>
+                        <div class="card-body">
+                            <div id="recent-logs">
+                                <div class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>暂无发送记录</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>快速操作</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-actions">
+                                <button class="action-btn" onclick="showPage('compose')">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <span>写邮件</span>
+                                </button>
+                                <button class="action-btn" onclick="showPage('subscribers')">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span>添加订阅者</span>
+                                </button>
+                                <button class="action-btn" onclick="showSettings()">
+                                    <i class="fas fa-cog"></i>
+                                    <span>配置邮箱</span>
+                                </button>
+                                <button class="action-btn" onclick="showPage('templates')">
+                                    <i class="fas fa-magic"></i>
+                                    <span>管理模板</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 订阅者管理页 -->
+            <div id="page-subscribers" class="page">
+                <div class="page-header">
+                    <h1>订阅者管理</h1>
+                    <p class="page-desc">管理您的邮件订阅者列表</p>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-subscribers" placeholder="搜索订阅者..." oninput="filterSubscribers()">
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-secondary" onclick="showImportModal()">
+                                <i class="fas fa-file-import"></i> 批量导入
+                            </button>
+                            <button class="btn btn-primary" onclick="showAddSubscriberModal()">
+                                <i class="fas fa-plus"></i> 添加订阅者
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th class="checkbox-col">
+                                            <input type="checkbox" id="select-all" onchange="toggleSelectAll()">
+                                        </th>
+                                        <th>姓名</th>
+                                        <th>邮箱</th>
+                                        <th>订阅时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subscribers-list">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-footer">
+                            <div class="selected-info">
+                                已选择 <span id="selected-count">0</span> 个订阅者
+                            </div>
+                            <button class="btn btn-primary" id="btn-compose-selected" onclick="composeToSelected()" disabled>
+                                <i class="fas fa-paper-plane"></i> 向选中的发送邮件
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 邮件模板页 -->
+            <div id="page-templates" class="page">
+                <div class="page-header">
+                    <h1>邮件模板</h1>
+                    <p class="page-desc">管理您的邮件模板库</p>
+                    <button class="btn btn-primary" onclick="showCreateTemplateModal()">
+                        <i class="fas fa-plus"></i> 创建新模板
+                    </button>
+                </div>
+
+                <div class="templates-grid" id="templates-list">
+                </div>
+            </div>
+
+            <!-- 写邮件页 -->
+            <div id="page-compose" class="page">
+                <div class="page-header">
+                    <h1>写邮件</h1>
+                    <p class="page-desc">编辑邮件内容并发送给订阅者</p>
+                </div>
+
+                <div class="compose-layout">
+                    <div class="compose-sidebar">
+                        <div class="compose-section">
+                            <h3>选择模板</h3>
+                            <div class="template-selector" id="template-selector">
+                            </div>
+                        </div>
+
+                        <div class="compose-section">
+                            <h3>选择收件人</h3>
+                            <div class="recipient-selector">
+                                <div class="select-actions">
+                                    <button class="btn btn-text btn-small" onclick="selectAllRecipients()">全选</button>
+                                    <button class="btn btn-text btn-small" onclick="deselectAllRecipients()">取消全选</button>
+                                </div>
+                                <div class="recipient-list" id="recipient-list">
+                                </div>
+                                <div class="selected-count">
+                                    已选 <span id="compose-selected-count">0</span> 人
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="compose-main">
+                        <div class="compose-card">
+                            <div class="compose-header">
+                                <div class="form-group">
+                                    <label>邮件主题</label>
+                                    <input type="text" id="email-subject" placeholder="输入邮件主题...">
+                                </div>
+                            </div>
+
+                            <div class="compose-toolbar">
+                                <button class="toolbar-btn" title="加粗" onclick="formatText('bold')">
+                                    <i class="fas fa-bold"></i>
+                                </button>
+                                <button class="toolbar-btn" title="斜体" onclick="formatText('italic')">
+                                    <i class="fas fa-italic"></i>
+                                </button>
+                                <button class="toolbar-btn" title="下划线" onclick="formatText('underline')">
+                                    <i class="fas fa-underline"></i>
+                                </button>
+                                <div class="toolbar-divider"></div>
+                                <button class="toolbar-btn" title="插入链接" onclick="insertLink()">
+                                    <i class="fas fa-link"></i>
+                                </button>
+                                <button class="toolbar-btn" title="插入图片" onclick="insertImage()">
+                                    <i class="fas fa-image"></i>
+                                </button>
+                                <div class="toolbar-divider"></div>
+                                <button class="toolbar-btn" title="HTML 编辑" onclick="toggleHtmlMode()">
+                                    <i class="fas fa-code"></i>
+                                </button>
+                                <button class="toolbar-btn" title="预览" onclick="previewEmail()">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+
+                            <div class="compose-editor">
+                                <div id="email-editor" contenteditable="true" class="rich-editor">
+                                </div>
+                                <textarea id="html-editor" class="html-editor" style="display:none;"></textarea>
+                            </div>
+
+                            <div class="compose-footer">
+                                <div class="footer-left">
+                                    <span class="char-count">字符数: <span id="char-count">0</span></span>
+                                </div>
+                                <div class="footer-right">
+                                    <button class="btn btn-secondary" onclick="saveDraft()">
+                                        <i class="fas fa-save"></i> 保存草稿
+                                    </button>
+                                    <button class="btn btn-primary" onclick="sendEmail()">
+                                        <i class="fas fa-paper-plane"></i> 发送邮件
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 发送记录页 -->
+            <div id="page-logs" class="page">
+                <div class="page-header">
+                    <h1>发送记录</h1>
+                    <p class="page-desc">查看历史邮件发送记录和统计</p>
+                </div>
+
+                <div class="content-card">
+                    <div class="table-toolbar">
+                        <div class="table-toolbar__left">
+                            <div class="el-input">
+                                <div class="el-input__wrapper">
+                                    <input type="text" class="el-input__inner" id="search-logs" placeholder="搜索邮件主题..." oninput="filterLogs()">
+                                    <i class="fas fa-search" style="color: #c0c4cc; margin-left: auto;"></i>
+                                </div>
+                            </div>
+                            <span class="el-tag el-tag--info">
+                                <i class="fas fa-envelope"></i>
+                                共 <span id="total-logs-count">0</span> 条记录
+                            </span>
+                        </div>
+                        <div class="table-toolbar__right">
+                            <button class="el-button el-button--primary el-button--small" onclick="exportLogs()">
+                                <i class="fas fa-download"></i> 导出
+                            </button>
+                            <button class="el-button el-button--danger el-button--small" onclick="clearLogs()">
+                                <i class="fas fa-trash"></i> 清空记录
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="el-table-wrapper">
+                        <table class="el-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">ID</th>
+                                    <th>邮件主题</th>
+                                    <th>使用模板</th>
+                                    <th style="width: 120px;">发送数量</th>
+                                    <th style="width: 120px;">成功率</th>
+                                    <th style="width: 180px;">发送时间</th>
+                                    <th style="width: 100px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-list">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="el-pagination" id="logs-pagination">
+                        <span class="el-pagination__total">共 <span id="logs-total">0</span> 条</span>
+                        <div class="el-pager" id="logs-pager">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 弹窗组件 -->
+    <!-- 添加订阅者弹窗 -->
+    <div id="modal-add-subscriber" class="modal">
+        <div class="modal-overlay" onclick="closeModal('modal-add-subscriber')"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>添加订阅者</h2>
+                <button class="modal-close" onclick="closeModal('modal-add-subscriber')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="new-sub-name" placeholder="输入姓名（选填）">
+                </div>
+                <div class="form-group">
+                    <label>邮箱地址 *</label>
+                    <input type="email" id="new-sub-email" placeholder="输入邮箱地址" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-add-subscriber')">取消</button>
+                <button class="btn btn-primary" onclick="addSubscriber()">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量导入弹窗 -->
+    <div id="modal-import" class="modal">
+        <div class="modal-overlay" onclick="closeModal('modal-import')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>批量导入订阅者</h2>
+                <button class="modal-close" onclick="closeModal('modal-import')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-tip">
+                    <p><strong>📝 支持以下格式（每行一个）：</strong></p>
+                    <ul>
+                        <li><code>邮箱地址</code></li>
+                        <li><code>姓名,邮箱地址</code>（逗号分隔）</li>
+                        <li><code>姓名 邮箱地址</code>（空格分隔）</li>
+                        <li><code>姓名;邮箱地址</code>（分号分隔）</li>
+                    </ul>
+                    <p><strong>示例：</strong></p>
+                    <pre>zhangsan@example.com
+李四,lisi@example.com
+王五 wangwu@example.com
+赵六;zhaoliu@example.com</pre>
+                </div>
+                <div class="form-group">
+                    <label>输入邮箱列表</label>
+                    <textarea id="batch-emails" rows="10" placeholder="每行一个邮箱..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-import')">取消</button>
+                <button class="btn btn-primary" onclick="batchImport()">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建模板弹窗 -->
+    <div id="modal-template" class="modal">
+        <div class="modal-overlay" onclick="closeModal('modal-template')"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="template-modal-title">创建新模板</h2>
+                <button class="modal-close" onclick="closeModal('modal-template')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>模板名称 *</label>
+                    <input type="text" id="template-name" placeholder="输入模板名称">
+                </div>
+                <div class="form-group">
+                    <label>邮件主题 *</label>
+                    <input type="text" id="template-subject" placeholder="输入邮件主题，支持变量：{{name}}, {{date}}">
+                </div>
+                <div class="form-group">
+                    <label>邮件内容 *</label>
+                    <div class="template-editor-toolbar">
+                        <button class="toolbar-btn" title="预览" onclick="previewTemplate()">
+                            <i class="fas fa-eye"></i> 预览
+                        </button>
+                    </div>
+                    <textarea id="template-html" rows="15" placeholder="输入 HTML 邮件内容..."></textarea>
+                    <div class="form-hint">支持 HTML 格式，可使用变量：{{name}}, {{date}}, {{unsubscribe_url}}</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-template')">取消</button>
+                <button class="btn btn-primary" onclick="saveTemplate()">保存模板</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 预览弹窗 -->
+    <div id="modal-preview" class="modal">
+        <div class="modal-overlay" onclick="closeModal('modal-preview')"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>邮件预览</h2>
+                <button class="modal-close" onclick="closeModal('modal-preview')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-frame">
+                    <iframe id="preview-iframe" frameborder="0"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div id="modal-settings" class="modal">
+        <div class="modal-overlay" onclick="closeModal('modal-settings')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>系统设置</h2>
+                <button class="modal-close" onclick="closeModal('modal-settings')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3><i class="fas fa-envelope"></i> 邮箱 SMTP 配置</h3>
+                    <p class="settings-desc">配置用于发送邮件的邮箱账号和授权码</p>
+
+                    <div class="form-group">
+                        <label>常用邮箱预设</label>
+                        <select id="smtp-preset" onchange="applySmtpPreset()">
+                            <option value="">-- 选择邮箱类型快速填充配置 --</option>
+                            <option value="smtp.qq.com:465:true">QQ邮箱</option>
+                            <option value="smtp.163.com:465:true">163邮箱</option>
+                            <option value="smtp.126.com:465:true">126邮箱</option>
+                            <option value="smtp.gmail.com:587:false">Gmail</option>
+                            <option value="smtp.office365.com:587:false">Outlook</option>
+                            <option value="smtp.aliyun.com:465:true">阿里云邮箱</option>
+                        </select>
+                        <div class="preset-hint">
+                            <i class="fas fa-info-circle"></i>
+                            选择邮箱类型后将自动填充 SMTP 服务器、端口和加密方式
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>SMTP 服务器 *</label>
+                            <input type="text" id="smtp-host" placeholder="例如: smtp.qq.com">
+                        </div>
+                        <div class="form-group">
+                            <label>端口 *</label>
+                            <input type="text" id="smtp-port" placeholder="例如: 465">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>加密方式</label>
+                        <select id="smtp-ssl">
+                            <option value="true">SSL (推荐)</option>
+                            <option value="false">TLS</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>发件人邮箱 *</label>
+                        <input type="email" id="smtp-username" placeholder="your@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>邮箱授权码 *</label>
+                        <input type="password" id="smtp-password" placeholder="输入邮箱授权码（不是登录密码）">
+                        <div class="form-hint">授权码获取方式：邮箱设置 → 账户 → POP3/SMTP服务 → 开启并生成授权码</div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button class="btn btn-secondary" onclick="testSmtp()">
+                            <i class="fas fa-plug"></i> 测试连接
+                        </button>
+                        <button class="btn btn-primary" onclick="saveSettings()">
+                            <i class="fas fa-save"></i> 保存配置
+                        </button>
+                    </div>
+
+                    <div id="smtp-test-result" class="test-result" style="display: none;"></div>
+                </div>
+
+                <div class="settings-section">
+                    <h3><i class="fas fa-book"></i> 授权码申请指南</h3>
+                    <div class="guide-list">
+                        <div class="guide-item">
+                            <h4>QQ邮箱</h4>
+                            <p>设置 → 账户 → POP3/IMAP/SMTP服务 → 开启POP3/SMTP → 生成授权码</p>
+                        </div>
+                        <div class="guide-item">
+                            <h4>163邮箱</h4>
+                            <p>设置 → POP3/SMTP/IMAP → 开启IMAP/SMTP → 设置授权码</p>
+                        </div>
+                        <div class="guide-item">
+                            <h4>Gmail</h4>
+                            <p>Google账号 → 安全 → 两步验证 → 应用专用密码 → 生成密码</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast-container"></div>
+
+    <!-- 自定义确认弹窗 -->
+    <div id="modal-confirm" class="modal">
+        <div class="modal-overlay" onclick="closeConfirm()"></div>
+        <div class="modal-content modal-small modal-confirm">
+            <div class="confirm-icon" id="confirm-icon">
+                <i class="fas fa-question-circle"></i>
+            </div>
+            <div class="confirm-content">
+                <h3 id="confirm-title">确认操作</h3>
+                <p id="confirm-message">确定要执行此操作吗？</p>
+            </div>
+            <div class="confirm-footer">
+                <button class="btn btn-secondary" onclick="closeConfirm()">取消</button>
+                <button class="btn btn-primary" id="confirm-btn" onclick="confirmAction()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
